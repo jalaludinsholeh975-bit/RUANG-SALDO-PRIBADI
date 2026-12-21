@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RuangSaldo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#263344}
+header{background:#172e4c;color:white;padding:25px 18px}header h1{margin:0 0 6px;font-size:25px}header p{margin:0;color:#d0dbea;font-size:14px}
+main{max-width:760px;margin:auto;padding:15px}.card{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #26364a0b}
+h2{font-size:19px;margin:0 0 17px}.muted{font-size:13px;color:#78818d}.balance{font-size:34px;font-weight:750;color:#172e4c;margin:8px 0}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#78818d}.stats b{color:#354354}
+label{display:block;font-weight:600;font-size:14px;margin:13px 0 7px}input,select{width:100%;padding:12px;border:1px solid #d9dce1;border-radius:11px;background:white;font-size:15px;min-width:0}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer;font-size:14px}.primary{background:#172e4c;color:white;width:100%;padding:14px;margin-top:16px;font-size:15px}.soft{background:#eaf0f5;color:#243b55}.danger{background:#b42318;color:white}.gold{background:#e4ca7d;color:#493918}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary{background:#f5f7fa;border-radius:12px;padding:13px;margin-bottom:10px}.summary strong{display:block;font-size:22px;margin-top:5px;color:#172e4c}
+.barrow{margin:15px 0}.barlabel{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}.track{height:10px;background:#e9edf2;border-radius:20px;overflow:hidden}.bar{height:100%;background:#294e77;border-radius:20px}
+.entry{padding:14px 0;border-bottom:1px solid #edf0f2}.entry:last-child{border:0}.entry h3{font-size:16px;margin:0 0 4px}.date{font-size:12px;color:#858c95}.amount{font-size:17px;font-weight:750;margin:4px 0 9px}.income{color:#25804b}.expense{color:#b42318}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:9px 12px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}.empty{text-align:center;color:#9299a2;padding:25px 5px}.note{font-size:12px;color:#828b96;margin-top:9px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modalbox{background:white;border-radius:15px;padding:18px;width:100%;max-width:440px;max-height:85vh;overflow:auto}.modalbox img{width:100%;margin-top:12px;border-radius:9px}
+@media(max-width:390px){.balance{font-size:29px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>RuangSaldo</h1><p>Pencatatan keuangan pribadi · Offline</p></header>
+<main>
+<section class="card"><div class="muted">Saldo saat ini</div><div class="balance" id="bal">Rp 0</div><div class="stats"><span>Pemasukan: <b id="inc">Rp 0</b></span><span>Pengeluaran: <b id="out">Rp 0</b></span></div></section>
+<section class="card"><h2 id="formTitle">Tambah transaksi</h2><form id="form">
+<div class="two"><div><label>Tanggal</label><input type="date" id="date" required></div><div><label>Jenis</label><select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div></div>
+<label>Kategori</label><select id="category"><option>Gaji</option><option>Uang lembur</option><option>Bonus</option><option>Makanan & Minuman</option><option>Transportasi</option><option>Pendidikan</option><option>Kebutuhan pribadi</option><option>Belanja</option><option>Tagihan</option><option>Kesehatan</option><option>Hiburan</option><option>Lainnya</option></select>
+<label>Keterangan</label><input id="desc" placeholder="Contoh: Gaji, makan, belanja" required maxlength="100">
+<label>Jumlah (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 50000" required>
+<label>Bukti transaksi (opsional)</label><input type="file" id="proof" accept="image/jpeg,image/png"><div class="note">Gunakan foto JPG atau PNG. Ukuran maksimal 2 MB.</div>
+<button class="primary" type="submit" id="save">Simpan transaksi</button><button class="soft" type="button" id="cancel" style="display:none;width:100%;margin-top:8px">Batal edit</button></form></section>
+<section class="card"><h2>Rekap pengeluaran</h2><label>Pilih bulan rekap</label><input type="month" id="month">
+<div class="two" style="margin-top:13px"><div class="summary"><span class="muted">Total pengeluaran</span><strong id="monthTotal">Rp 0</strong></div><div class="summary"><span class="muted">Jumlah transaksi</span><strong id="monthCount">0</strong></div></div>
+<div class="summary"><span class="muted">Rata-rata pengeluaran per transaksi</span><strong id="average">Rp 0</strong></div>
+<h3 style="font-size:15px;margin:18px 0 12px">Pengeluaran berdasarkan kategori</h3><div id="categoryReport"></div>
+<button class="primary" type="button" id="excel">Download rekap Excel (.csv)</button><div class="note">File CSV dapat dibuka dan diedit di Microsoft Excel. Rekap mengikuti bulan yang dipilih.</div></section>
+<section class="card"><div class="head"><h2 style="margin:0">Riwayat transaksi</h2><span class="muted" id="count">0 transaksi</span></div><div id="history"></div></section>
+<section class="card"><h2>Kelola data</h2><div class="two"><button class="soft" id="export">Ekspor data</button><button class="soft" id="importBtn">Impor data</button></div><input type="file" id="importFile" accept=".json,application/json" style="display:none"><button class="danger" id="clear" style="width:100%;margin-top:10px">Hapus semua transaksi</button><div class="note">Data tersimpan di browser perangkat ini. Ekspor data secara berkala sebagai cadangan.</div></section>
+</main>
+<div class="modal" id="modal"><div class="modalbox"><div class="head"><b>Bukti transaksi</b><button class="soft" id="close">Tutup</button></div><div id="proofContent"></div></div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),money=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seed=[
+{id:1,date:'2026-12-19',type:'income',category:'Uang lembur',description:'Uang lembur',amount:100000},
+{id:2,date:'2026-12-17',type:'income',category:'Gaji',description:'Gaji bulan desember',amount:800000},
+{id:3,date:'2026-12-16',type:'expense',category:'Pendidikan',description:'Biaya pendaftaran admisi UT',amount:500000},
+{id:4,date:'2026-12-11',type:'expense',category:'Belanja',description:'Biaya custom jersey',amount:175000},
+{id:5,date:'2026-12-03',type:'income',category:'Gaji',description:'Gaji bulan november',amount:600000},
+{id:6,date:'2026-11-30',type:'income',category:'Lainnya',description:'Pemasukan lainnya',amount:136000}
+];
+let data;try{data=JSON.parse(localStorage.getItem('ruangSaldoData'));if(!Array.isArray(data))data=seed}catch(e){data=seed}
+data.forEach(x=>x.category=x.category||'Lainnya');let editing=null,selectedProof=null;
+$('date').value=today();$('month').value=today().slice(0,7);
+function persist(){try{localStorage.setItem('ruangSaldoData',JSON.stringify(data));return true}catch(e){alert('Penyimpanan penuh. Kurangi foto bukti transaksi.');return false}}
+function render(){
+let inc=data.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount),0),out=data.filter(x=>x.type==='expense').reduce((s,x)=>s+Number(x.amount),0);
+$('inc').textContent=money(inc);$('out').textContent=money(out);$('bal').textContent=money(inc-out);$('count').textContent=data.length+' transaksi';
+let m=$('month').value,expenses=data.filter(x=>x.type==='expense'&&x.date.startsWith(m)),total=expenses.reduce((s,x)=>s+Number(x.amount),0);
+$('monthTotal').textContent=money(total);$('monthCount').textContent=expenses.length;$('average').textContent=money(expenses.length?total/expenses.length:0);
+let groups={};expenses.forEach(x=>groups[x.category||'Lainnya']=(groups[x.category||'Lainnya']||0)+Number(x.amount));
+let rows=Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+$('categoryReport').innerHTML=rows.length?rows.map(([name,value])=>`<div class="barrow"><div class="barlabel"><b>${esc(name)}</b><span>${money(value)} · ${Math.round(value/total*100)}%</span></div><div class="track"><div class="bar" style="width:${value/total*100}%"></div></div></div>`).join(''):'<div class="empty">Belum ada pengeluaran pada bulan ini.</div>';
+let sorted=[...data].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+$('history').innerHTML=sorted.length?sorted.map(x=>`<div class="entry"><h3>${esc(x.description)}</h3><div class="date">${x.date} · ${x.type==='income'?'Pemasukan':'Pengeluaran'} · ${esc(x.category||'Lainnya')}</div><div class="amount ${x.type}">${x.type==='income'?'+':'−'}${money(x.amount)}</div><div class="actions">${x.proof?`<button class="gold" data-proof="${x.id}">Lihat bukti</button>`:''}<button class="soft" data-edit="${x.id}">Edit</button><button class="danger" data-delete="${x.id}">Hapus</button></div></div>`).join(''):'<div class="empty">Belum ada transaksi.</div>';
+}
+function reset(){editing=null;selectedProof=null;$('form').reset();$('date').value=today();$('formTitle').textContent='Tambah transaksi';$('save').textContent='Simpan transaksi';$('cancel').style.display='none'}
+$('type').onchange=()=>{$('category').value=$('type').value==='income'?'Gaji':'Makanan & Minuman'};
+$('month').onchange=render;
+$('form').onsubmit=async e=>{e.preventDefault();let amount=Number($('amount').value),description=$('desc').value.trim();if(!Number.isSafeInteger(amount)||amount<=0||!description){alert('Periksa data transaksi.');return}
+let proof=selectedProof,file=$('proof').files[0];if(file){if(file.size>2*1024*1024){alert('Ukuran foto maksimal 2 MB.');return}if(!['image/jpeg','image/png'].includes(file.type)){alert('Gunakan JPG atau PNG.');return}try{proof=await new Promise((ok,no)=>{let f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(file)})}catch(e){alert('Foto gagal dibaca.');return}}
+let item={id:editing||Date.now(),date:$('date').value,type:$('type').value,category:$('category').value,description,amount,proof};if(editing){let i=data.findIndex(x=>x.id===editing);if(i>=0)data[i]=item}else data.push(item);if(persist()){reset();render()}};
+$('cancel').onclick=reset;
+$('history').onclick=e=>{let b=e.target.closest('button');if(!b)return;let id=Number(b.dataset.edit||b.dataset.delete||b.dataset.proof),x=data.find(t=>t.id===id);if(!x)return;
+if(b.dataset.edit!==undefined){editing=id;$('date').value=x.date;$('type').value=x.type;$('category').value=x.category||'Lainnya';$('desc').value=x.description;$('amount').value=x.amount;selectedProof=x.proof||null;$('formTitle').textContent='Edit transaksi';$('save').textContent='Simpan perubahan';$('cancel').style.display='block';$('proof').value='';$('form').scrollIntoView({behavior:'smooth'})}
+if(b.dataset.delete!==undefined&&confirm('Hapus transaksi '+x.description+'?')){data=data.filter(t=>t.id!==id);persist();render()}
+if(b.dataset.proof!==undefined){$('proofContent').innerHTML='<p>'+esc(x.description)+'</p>';let img=document.createElement('img');img.src=x.proof;$('proofContent').append(img);$('modal').classList.add('show')}};
+$('close').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+$('excel').onclick=()=>{
+let m=$('month').value,items=data.filter(x=>x.type==='expense'&&x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));
+let total=items.reduce((s,x)=>s+Number(x.amount),0),groups={};items.forEach(x=>groups[x.category||'Lainnya']=(groups[x.category||'Lainnya']||0)+Number(x.amount));
+let lines=[['REKAP PENGELUARAN RUANGSALDO'],['Periode',m],[],['RINGKASAN'],['Total pengeluaran',total],['Jumlah transaksi',items.length],['Rata-rata per transaksi',items.length?total/items.length:0],[],['REKAP PER KATEGORI'],['Kategori','Jumlah (Rp)','Persentase']];
+Object.entries(groups).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>lines.push([k,v,total?v/total:0]));
+lines.push([],['RINCIAN TRANSAKSI'],['Tanggal','Keterangan','Kategori','Jumlah (Rp)']);
+items.forEach(x=>lines.push([x.date,x.description,x.category||'Lainnya',Number(x.amount)]));
+let csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Rekap-Pengeluaran-'+m+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='RuangSaldo-cadangan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v)||!v.every(x=>x.date&&x.description&&['income','expense'].includes(x.type)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0))throw Error();if(confirm('Ganti data dengan '+v.length+' transaksi dari file?')){data=v;data.forEach(x=>x.category=x.category||'Lainnya');persist();render()}}catch(err){alert('File cadangan tidak valid.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('Hapus seluruh transaksi?')){data=[];persist();reset();render()}};render();
+})();
+</script>
+</body></html>
